@@ -1,3 +1,6 @@
+import {applyPrototypeShadow} from './prototype-shadow.mjs';
+import {prepareLoopTransition} from './loop-transition.mjs';
+import { prepareCustomPhone } from './custom-phone.mjs';
 import { captureOffline } from './capture-offline.mjs';
 import { saveBrief, loadBrief } from './briefs.mjs';
 import { parseStoryboard } from './storyboard.mjs';
@@ -42,6 +45,9 @@ function validate(data) {
   if (!/^#[0-9a-f]{6}$/i.test(data.colour)) throw Error('Choose a valid background colour.');
   if (data.image && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(data.image)) throw Error('Choose a PNG, JPEG, or WebP background.');
   if (typeof data.storyboard !== 'string' || data.storyboard.length > 4000) throw Error('Keep the storyboard under 4,000 characters.');
+  if (data.shadow !== undefined && typeof data.shadow !== 'boolean') throw Error('Choose a valid shadow setting.');
+  if (data.loop !== undefined && typeof data.loop !== 'boolean') throw Error('Choose a valid looping setting.');
+  if (data.pauseMs !== undefined && (!Number.isFinite(data.pauseMs) || data.pauseMs < 300 || data.pauseMs > 1500)) throw Error('Choose pauses between 300 and 1500 milliseconds.');
   if (![.75,1,1.25].includes(data.speed ?? 1) || !['readable','slow','brisk'].includes(data.pace ?? 'readable') || (data.cursor !== undefined && typeof data.cursor !== 'boolean')) throw Error('Choose valid timing and cursor settings.');
   return parseStoryboard(data.storyboard);
 }
@@ -64,6 +70,9 @@ async function render(job, data, steps, project) {
     });
     const browser = captureBrowser;
     const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', colorScheme: data.appearance?.colourScheme || 'light', reducedMotion:'no-preference' });
+    if (data.appearance?.adapter === 'custom-keyboard') {
+      await context.addInitScript(({theme}) => { localStorage.setItem('custom-keyboard-theme',theme); }, {theme:data.appearance.colourScheme});
+    }
     const stage = project.liveURL ? `${origin}${stagePath}` : 'https://stage.invalid/';
     const prototype = project.liveURL?.href || 'https://prototype.invalid/';
     const iframeSource = prototype.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
@@ -75,8 +84,11 @@ async function render(job, data, steps, project) {
       });
     }
     const cursor = '<div id="cursor"></div>';
-    const speed = data.speed ?? 1;
-    const pause = {readable:900,slow:1500,brisk:450}[data.pace ?? 'readable'];
+    const speed = 1; // Pace changes pauses, never native interaction playback.
+    const pause = data.pauseMs ?? {readable:900,slow:1500,brisk:450}[data.pace ?? 'readable'];
+    const humanPace = .8 + (pause - 300) / 1200;
+    const moveMs = 420 * humanPace;
+    const scrollMs = 650 * humanPace;
     const stageHtml = `<!doctype html>
         <style>body{margin:0;width:100vw;height:100vh;display:grid;place-items:center;background:${data.colour} ${data.image ? `url('${data.image}') center / cover no-repeat` : ''}}
         iframe{width:${appWidth}px;height:${appHeight}px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(${scale});border:0;border-radius:${data.viewport === 'mobile' ? 32 : 14}px;background:white;box-shadow:0 24px 85px #0005} #cursor{opacity:${data.cursor === false ? 0 : 1};display:none;position:absolute;width:18px;height:18px;border:2px solid white;border-radius:50%;background:#171919;box-shadow:0 1px 5px #0008;pointer-events:none;transform:translate(-50%,-50%);transition:left .2s ease,top .2s ease,background .12s}</style>
@@ -103,7 +115,10 @@ async function render(job, data, steps, project) {
     let nativePhone=false;
     await app.locator('body').waitFor();
     await delay(1000);
-    if(data.viewport==='mobile' && data.appearance?.nativePhone){
+    if(data.viewport==='mobile' && data.appearance?.nativePhone && data.appearance?.adapter==='custom-keyboard'){
+      await prepareCustomPhone(page,data,width,height);
+      nativePhone=true;
+    }else if(data.viewport==='mobile' && data.appearance?.nativePhone){
       await page.locator('.df-phone').first().waitFor({state:'visible'});
       if(data.appearance.deviceLabel){
         await page.locator('.df-picker__chevron').first().locator('..').click();
@@ -141,11 +156,15 @@ async function render(job, data, steps, project) {
     };
     const missing=await readyImages();
     if(missing.length)throw Error(`Some prototype images could not load (${new URL(missing[0],prototype).hostname}). Check the image source before recording.`);
+    const prototypeFrame = nativePhone ? (data.appearance?.adapter === 'custom-keyboard' ? '.prototype-phone' : '.take-capture-phone') : '#capture-frame > iframe';
+    await applyPrototypeShadow(page, prototypeFrame, data.shadow === true);
+    const loopTransition = data.loop === true ? await prepareLoopTransition(page, prototypeFrame) : null;
     const capture = await captureOffline(context,page,temp,width,height,speed);
     let captured;
     const actionTimings=[];
     try {
-      await capture.advance(1200);
+      if (loopTransition) await loopTransition(capture, true);
+      await capture.advance(pause);
       for (const [index, step] of steps.entries()) {
         const {action,value}=step;
         job.message = `Capturing step ${index + 1} of ${steps.length}`;
@@ -154,7 +173,7 @@ async function render(job, data, steps, project) {
         try {
           if (action === 'hold') await capture.advance(Number(value) * 1000 * speed);
 
-          if (action === 'scroll') await capture.scroll(app,Number(value));
+          if (action === 'scroll') await capture.scroll(app,Number(value),scrollMs);
           if (['click','selector','pick','type','amount'].includes(action)) {
             let target,lastError;
             for(let attempt=0;attempt<16;attempt++){
@@ -164,13 +183,24 @@ async function render(job, data, steps, project) {
             await target.waitFor({ state: 'visible' });
             const box = await target.boundingBox();
             const point = {x:box.x+box.width/2,y:box.y+box.height/2};
-            await page.locator('#cursor').evaluate((marker, point) => {
+            await page.locator('#cursor').evaluate((marker, {point, moveMs}) => {
+              marker.style.transition = 'left '+moveMs+'ms ease-in-out, top '+moveMs+'ms ease-in-out';
               Object.assign(marker.style, { display: 'block', left: `${point.x}px`, top: `${point.y}px` });
-            }, point);
+            }, {point,moveMs});
             await page.mouse.move(point.x, point.y);
-            await capture.advance(240);
-            await page.mouse.click(point.x, point.y);
-            if(action==='type'||action==='amount'){await target.fill('');for(const character of value){await target.pressSequentially(character,{delay:0});await capture.advance(90);}}
+            await capture.advance(data.cursor === false ? 180 * humanPace : moveMs);
+            if (data.cursor === false) {
+              await page.mouse.down();
+              await capture.advance(80 * humanPace);
+              await page.mouse.up();
+              await page.mouse.move(0, 0);
+            } else { await page.mouse.down(); await capture.advance(80 * humanPace); await page.mouse.up(); await page.mouse.move(0,0); }
+            if(action==='type'||action==='amount'){await target.fill('');for(const [characterIndex,character] of [...value].entries()){
+              await target.pressSequentially(character,{delay:0});
+              // Deterministic variation and word-boundary pauses avoid mechanical typing.
+              const rhythm=[1,.82,1.12,.94,1.06][characterIndex%5];
+              await capture.advance((character===' ' ? 240 : 125*rhythm)*humanPace);
+            }}
             await page.locator('#cursor').evaluate(marker => {
               marker.style.background = '#8265fc';
               setTimeout(() => { marker.style.background = '#171919'; }, 180);
@@ -181,9 +211,10 @@ async function render(job, data, steps, project) {
           const previous=steps.slice(0,index).reverse().find(s=>['click','pick'].includes(s.action));
           throw Error(`Step ${index + 1}: ${error.message.split('\n')[0]}${previous ? ` The last navigation was: ${previous.label}. Check that the prototype includes the next screen.` : ''}`);
         }
-        if (action !== 'hold') {await capture.advance(pause * speed);const missing=await readyImages();if(missing.length)throw Error(`Step ${index+1}: an image from ${new URL(missing[0],prototype).hostname} could not load.`);}
+        if (action !== 'hold') {await capture.advance((action === 'selector' && value.startsWith('.calculator-keypad-digits ') ? 180 * humanPace : pause) * speed);const missing=await readyImages();if(missing.length)throw Error(`Step ${index+1}: an image from ${new URL(missing[0],prototype).hostname} could not load.`);}
       }
       await capture.advance(500);
+      if (loopTransition) await loopTransition(capture, false);
     } finally {
       captured = await capture.stop();
     }

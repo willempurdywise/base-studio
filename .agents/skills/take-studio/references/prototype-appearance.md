@@ -52,7 +52,7 @@ The saved `brief.json` is authoritative for the requested capture. Confirm its a
 - Check assets in the app and outer phone shell, including status-bar icons. Configure only observed asset origins through `TAKE_ASSET_ORIGINS` and keep the recorder's readiness checks.
 - Preserve CSS/WAAPI easing and durations. JavaScript clocks and animation timelines advance together in the offline renderer; longer rendering time must not change playback timing.
 - Inspect opening, transition midpoints and ending. Verify the theme and status bar through modal transitions, not just on Home.
-- Read the capture manifest. At normal speed the source sample rate is 60. With a selected playback speed, the source sample rate adjusts so each output second still has 60 sampled frames.
+- Read the capture manifest. Capture and export both sample at 60 fps. The speed slider changes interaction cadence and pauses, not native animation playback speed.
 - Verify distinct source hashes and decoded frames in moving regions. Repeated static holds are expected. A 60 fps file header alone is not sufficient evidence.
 
 Animated raster images, video/audio media and externally driven clocks are outside the verified timeline sources. Test them separately and disclose a specific limitation rather than calling duplicated or interpolated footage native 60 fps.

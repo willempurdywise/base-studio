@@ -8,6 +8,9 @@ export function validateBrief(data) {
   if (!/^#[0-9a-f]{6}$/i.test(data.colour)) throw Error('Choose a background colour.');
   if (data.image && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(data.image)) throw Error('Choose a PNG, JPEG or WebP background.');
   if (typeof data.storyboard !== 'string' || !data.storyboard.trim() || data.storyboard.length > 4000) throw Error('Describe your storyboard in 4,000 characters or fewer.');
+  if (data.shadow !== undefined && typeof data.shadow !== 'boolean') throw Error('Choose a valid shadow setting.');
+  if (data.loop !== undefined && typeof data.loop !== 'boolean') throw Error('Choose a valid looping setting.');
+  if (data.pauseMs !== undefined && (!Number.isFinite(data.pauseMs) || data.pauseMs < 300 || data.pauseMs > 1500)) throw Error('Choose pauses between 300 and 1500 milliseconds.');
   if (![.75,1,1.25].includes(data.speed) || !['readable','slow','brisk'].includes(data.pace) || typeof data.cursor !== 'boolean') throw Error('Choose speed, pauses and cursor settings.');
   if (data.review && (!/^[a-f0-9-]{36}$/.test(data.review.videoId) || !Array.isArray(data.review.comments) || data.review.comments.length > 100 || data.review.comments.some(c=>!Number.isFinite(c.time)||c.time<0||typeof c.text!=='string'||c.text.length>1000))) throw Error('Check your review comments.');
 }
@@ -39,9 +42,11 @@ Background: ${backgroundImage || data.colour}
 Theme: ${data.appearance?.colourScheme || 'not saved'}${data.appearance?.verified===false?' (system preference; prototype theme not verified)':''}
 Framing: ${data.appearance?.nativePhone ? 'native phone preview, including iOS status bar and device frame; preserve its actual screen dimensions' : 'app viewport'}
 Capture: native animation timelines sampled at 60 fps, lossless source frames
-Playback speed: ${data.speed}×
-Reading pauses: ${data.pace}; explicit storyboard pauses are final-video seconds.
+Playback speed: 1× (natural interactions)
+Reading pauses: ${data.pace}${data.pauseMs === undefined ? '' : ' — '+(data.pauseMs/1000).toFixed(2)+' seconds between steps'}; explicit storyboard pauses are final-video seconds.
 Cursor: ${data.cursor?'on':'off'}
+Drop shadow: ${data.shadow ? 'on' : 'off'}
+Looping animation: ${data.loop ? 'on — fade in and rise, reverse at the end' : 'off'}
 
 Storyboard:
 ${data.storyboard}

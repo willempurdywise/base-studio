@@ -6,9 +6,11 @@ A reusable Codex skill for creating Wise-style product demo videos from a runnin
 
 Take Studio is included alongside Promovideo at [`.agents/skills/take-studio/`](.agents/skills/take-studio/SKILL.md). Use it to explore a running prototype, configure a video in a floating settings panel, copy a brief into your agent chat, and review the resulting video with timestamped comments.
 
-It includes colour or image backgrounds, three output formats, timing and cursor controls, theme preservation, and native animation timelines sampled at 60 fps. The agent rehearses natural-language storyboards against the actual UI before recording. Native phone framing and status bars are supported through the included Base Surfaces adapter; other phone shells need an adapter for their actual structure.
+It includes colour or image backgrounds, three output formats, continuous pacing, cursor and drop-shadow controls, smooth loop entrance/exit, theme preservation, and native animation timelines sampled at 60 fps. The agent rehearses natural-language storyboards against the actual UI before recording. Native phone framing and status bars are supported through the included Base Surfaces and custom-keyboard adapters; other phone shells need an adapter for their actual structure.
 
 ### Install in another project
+
+Download [the portable Take Studio ZIP](packages/take-studio.zip) and extract its `take-studio/` folder into `~/.codex/skills/`, backing up any existing installation first. The package excludes dependencies, browser binaries and project exports.
 
 Ask Codex's skill installer to install **the `take-studio` skill** from this repository at `.agents/skills/take-studio`, or copy that complete folder into `~/.codex/skills/take-studio/`. Access to this repository is required. Start a new project chat if the skill is not yet listed, then ask:
 
@@ -16,7 +18,7 @@ Ask Codex's skill installer to install **the `take-studio` skill** from this rep
 Use $take-studio to open this prototype so I can configure and create a video.
 ```
 
-The skill requires Node.js, FFmpeg and Playwright Chromium. From its `app` directory, run `npm ci` and `npx playwright install chromium`. Set `FFMPEG_PATH` if FFmpeg is not on PATH. The agent starts the editor against your project's verified local URL and saves briefs, backgrounds and videos in that project's `.take-studio/renders/` folder.
+The skill requires Node.js 20+, FFmpeg and Playwright Chromium. From its `app` directory, run `npm ci` and `npx playwright install chromium`. Set `FFMPEG_PATH` if FFmpeg is not on PATH. The agent starts the editor against your project's verified local URL and saves briefs, backgrounds and videos in that project's `.take-studio/renders/` folder.
 
 Take Studio does not require the Base Surfaces submodule for ordinary web prototypes. See [other-project setup](.agents/skills/take-studio/references/other-prototypes.md) and [appearance integration](.agents/skills/take-studio/references/prototype-appearance.md) for custom themes, phone shells and external assets.
 
