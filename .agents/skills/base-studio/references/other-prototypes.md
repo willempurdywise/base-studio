@@ -4,7 +4,7 @@ Invoke `$base-studio` from that prototype's project chat. Start or reuse that pr
 
 ## Runtime setup
 
-The skill bundles its own editor and renderer. From the installed skill's `app` directory, run `npm ci` when dependencies are missing, then `npx playwright install chromium`. Node.js 20 or newer and FFmpeg must be available; set `FFMPEG_PATH` to a working FFmpeg executable if it is not on PATH. Keep dependency installation inside the skill rather than adding packages to the prototype.
+The skill bundles its editor, renderer and a locked platform-specific FFmpeg dependency. From the installed skill's `app` directory run `node setup.mjs`. It installs npm dependencies, FFmpeg and Playwright Chromium and verifies the encoder. Requires Node.js 20+ and internet on first setup or update. No Homebrew/system FFmpeg or Python environment is required. Setup runs inside the skill, not the prototype. Platform binaries are downloaded for the current OS; do not copy node_modules between machines. Linux may additionally need Chromium OS libraries (`npx playwright install-deps chromium`, with host approval).
 
 Launch with the new project's actual values:
 

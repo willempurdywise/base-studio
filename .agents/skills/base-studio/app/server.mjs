@@ -1,3 +1,4 @@
+import {checkRuntime} from './runtime.mjs';
 import {applyPrototypeShadow} from './prototype-shadow.mjs';
 import {prepareLoopTransition} from './loop-transition.mjs';
 import { prepareCustomPhone } from './custom-phone.mjs';
@@ -18,6 +19,7 @@ import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 import { prepareProject, projectAsset, projectHeaders, serveProject, unpack } from './prototypes.mjs';
 
+const bundledEncoder = await checkRuntime();
 const root = fileURLToPath(new URL('./', import.meta.url));
 const output = process.env.BASE_STUDIO_OUTPUT_DIR || join(root, 'renders');
 const port = Number(process.env.PORT || 4173);
@@ -57,10 +59,7 @@ async function render(job, data, steps, project) {
   let captureBrowser;
   const stagePath = `/__capture-stage/${job.id}`;
   try {
-    const bundled = join(root, '..', '.venv', 'bin', 'python');
-    const localEncoder = join(root, '.ffmpeg');
-    const ffmpeg = process.env.FFMPEG_PATH || (existsSync(localEncoder) && localEncoder) || await promisify(execFile)(bundled, ['-c', 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'])
-      .then(result => result.stdout.trim()).catch(() => 'ffmpeg');
+    const ffmpeg = bundledEncoder;
     const [width, height] = formats[data.format];
     const [appWidth, appHeight] = data.viewport === 'mobile' ? [390, 844] : [1440, 844];
     const scale = Math.min(width * .84 / appWidth, height * .84 / appHeight);

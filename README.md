@@ -14,15 +14,16 @@ You need access to this repository. Alternatively, download [base-studio.zip](pa
 
 ### One-time dependencies
 
-Requires Node.js 20+, npm and FFmpeg on PATH. Install FFmpeg with your platform's package manager (on macOS: `brew install ffmpeg`). Then run:
+Requires **Node.js 20+ and internet access for the initial setup**. Base Studio installs its own FFmpeg encoder and Chromium browser; no separate FFmpeg or Base Surfaces installation is needed.
 
 ```sh
 cd ~/.codex/skills/base-studio/app
-npm ci
-npx playwright install chromium
+node setup.mjs
 ```
 
-Set `FFMPEG_PATH` if FFmpeg is installed elsewhere. The ZIP includes source and a dependency lockfile, not dependencies or browser binaries.
+Codex can run this for you after installing the skill. The setup command installs the locked dependencies, downloads the correct platform binaries and checks H.264 encoding. Run it again after updating. If a download fails, setup stops with the error before any recording begins. Linux hosts may also need Chromium's OS libraries via `npx playwright install-deps chromium`.
+
+The portable ZIP contains the setup and dependency lockfile; platform-specific binaries are downloaded during setup rather than shipping a single machine's executable. Optional `FFMPEG_PATH` accepts an absolute encoder path for managed environments.
 
 ## Use with your prototype
 
