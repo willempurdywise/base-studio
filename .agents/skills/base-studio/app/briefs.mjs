@@ -31,10 +31,10 @@ export async function saveBrief(output, data, prototypeURL, origin) {
   const file = join(directory,'brief.json');
   await writeFile(file, JSON.stringify(brief,null,2));
   const format = {landscape:'16:9 — 1920 × 1080',square:'1:1 — 1080 × 1080',portrait:'9:16 — 1080 × 1920'}[data.format];
-  const text = `Use $take-studio to create or revise this prototype video, then return it to Take Studio for review.
+  const text = `Use $base-studio to create or revise this prototype video, then return it to Base Studio for review.
 
 Brief file: ${file}
-Take Studio: ${origin}
+Base Studio: ${origin}
 Prototype: ${prototypeURL}
 Format: ${format}
 Viewport: ${data.viewport} — ${brief.viewportSize.join(' × ')}
@@ -53,7 +53,7 @@ ${data.storyboard}
 ${data.review ? `\nPrevious video: ${join(output,data.review.videoId+'.mp4')}\nTimestamped feedback (seconds in the previous video):\n${data.review.comments.map(c=>`${c.time.toFixed(1)}s: ${c.text}`).join('\n') || 'No comments.'}\n` : ''}
 Inspect and rehearse the actual prototype to interpret the storyboard. Resolve descriptive controls such as “recipient currency pill” from the live UI; do not require exact button names. Do not invent missing screens or change the prototype to make the journey work.
 Read the brief file for the saved settings and background. After rehearsal, POST JSON to ${origin}/api/render with Origin: ${origin} and Content-Type: application/json. Use {"briefId":"${id}","storyboard":"<verified explicit commands, one per line>"}. The server restores the saved presentation settings. Supported capture commands: selector <inspected CSS selector>, click <visible name>, type <value> (focused input), enter <value> in <field>, hold <seconds>, scroll <pixels>. Do not pass the original prose directly to the capture parser.
-Poll the returned /api/render/<id> until ready. Inspect the MP4 visually before handing it back; Take Studio will load it automatically. If the journey cannot be captured with these commands, explain the specific limitation. Use the original brief and comments when making revisions.`;
+Poll the returned /api/render/<id> until ready. Inspect the MP4 visually before handing it back; Base Studio will load it automatically. If the journey cannot be captured with these commands, explain the specific limitation. Use the original brief and comments when making revisions.`;
   await writeFile(join(directory,'brief.txt'),text);
   return {id,text,file};
 }

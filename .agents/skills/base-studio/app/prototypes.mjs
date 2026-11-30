@@ -85,7 +85,7 @@ async function readBuild(folder, prefix = '', files = new Map(), budget = { byte
 export async function prepareProject(files) {
   const manifest = files.get('package.json');
   if (manifest && typeof JSON.parse(manifest.toString()).scripts?.build === 'string') {
-    const folder = await mkdtemp(join(tmpdir(), 'take-studio-build-'));
+    const folder = await mkdtemp(join(tmpdir(), 'base-studio-build-'));
     try {
       for (const [name, content] of files) {
         const path = join(folder, name);

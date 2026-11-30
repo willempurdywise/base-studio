@@ -7,10 +7,10 @@ The bundled [development bridge](../assets/base-surfaces-preview-bridge.ts) repo
 For the React/Vite Base Surfaces mobile prototype, place it in the application's source directory and invoke it once from the entrypoint, behind the development flag:
 
 ```ts
-import { connectTakeStudioPreview } from './takeStudioPreview';
+import { connectBaseStudioPreview } from './baseStudioPreview';
 
 if (import.meta.env.DEV) {
-  const disconnect = connectTakeStudioPreview();
+  const disconnect = connectBaseStudioPreview();
   import.meta.hot?.dispose(disconnect);
 }
 ```
@@ -24,14 +24,14 @@ The renderer's Base Surfaces adapter recognises `.df-phone`, `.df-phone__inner`,
 When copying a brief, the editor sends a message to the prototype iframe's exact origin:
 
 ```json
-{"type":"take-studio:appearance-request","requestId":"<unique request id>"}
+{"type":"base-studio:appearance-request","requestId":"<unique request id>"}
 ```
 
 The bridge responds to the requesting parent's origin with:
 
 ```json
 {
-  "type":"take-studio:appearance",
+  "type":"base-studio:appearance",
   "requestId":"<same request id>",
   "appearance":{
     "colourScheme":"dark",
@@ -49,7 +49,7 @@ The saved `brief.json` is authoritative for the requested capture. Confirm its a
 ## Rehearse and verify
 
 - Rehearse the same entry route, theme, device and dataset that will be captured. Native framing takes precedence over the generic 390 × 844 app-only size when matching the phone preview.
-- Check assets in the app and outer phone shell, including status-bar icons. Configure only observed asset origins through `TAKE_ASSET_ORIGINS` and keep the recorder's readiness checks.
+- Check assets in the app and outer phone shell, including status-bar icons. Configure only observed asset origins through `BASE_STUDIO_ASSET_ORIGINS` and keep the recorder's readiness checks.
 - Preserve CSS/WAAPI easing and durations. JavaScript clocks and animation timelines advance together in the offline renderer; longer rendering time must not change playback timing.
 - Inspect opening, transition midpoints and ending. Verify the theme and status bar through modal transitions, not just on Home.
 - Read the capture manifest. Capture and export both sample at 60 fps. The speed slider changes interaction cadence and pauses, not native animation playback speed.
@@ -59,4 +59,4 @@ Animated raster images, video/audio media and externally driven clocks are outsi
 
 ## Editor presentation
 
-On iframe load, the editor sends `{"type":"take-studio:presentation"}` to the prototype’s exact origin. The adapter uses the same parent/origin checks as appearance requests. It centres the existing screen and native status bar against the dark canvas and hides the surrounding device bezel and gallery controls for the editor preview. It does not reload the inner app, replace its content or force its theme. Resize handling keeps the screen centred; opening the settings panel does not resize the prototype. All presentation styles/listeners are removed on development hot disposal. This editor layout does not rewrite existing video briefs or their saved native export framing.
+On iframe load, the editor sends `{"type":"base-studio:presentation"}` to the prototype’s exact origin. The adapter uses the same parent/origin checks as appearance requests. It centres the existing screen and native status bar against the dark canvas and hides the surrounding device bezel and gallery controls for the editor preview. It does not reload the inner app, replace its content or force its theme. Resize handling keeps the screen centred; opening the settings panel does not resize the prototype. All presentation styles/listeners are removed on development hot disposal. This editor layout does not rewrite existing video briefs or their saved native export framing.

@@ -13,7 +13,7 @@ const copiedSettings = new Map();
 let annotationTime = 0;
 let comments = [];
 let editingComment = null;
-const storageKey = 'take-studio:last-review';
+const storageKey = 'base-studio:last-review';
 const readStorage = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
@@ -76,7 +76,7 @@ function setMode(next) {
   const reviewing = next === 'review';
   if (!reviewing) ui.video.pause();
   ui.prototypePreview.hidden = reviewing;
-  if (!reviewing && prototype) ui.prototypePreview.contentWindow.postMessage({type:'take-studio:presentation'},new URL(prototype.url).origin);
+  if (!reviewing && prototype) ui.prototypePreview.contentWindow.postMessage({type:'base-studio:presentation'},new URL(prototype.url).origin);
   ui.video.hidden = !reviewing;
   ui.previewTab.setAttribute('aria-pressed', String(!reviewing));
   ui.reviewTab.setAttribute('aria-pressed', String(reviewing));
@@ -93,7 +93,7 @@ function setMode(next) {
 }
 function startPrototype(project, name, storyboard = '') {
   prototype = project;
-  ui.storyboard.value = storyboard || readStorage('take-studio:storyboard-draft','');
+  ui.storyboard.value = storyboard || readStorage('base-studio:storyboard-draft','');
   syncControls();
 
   ui.prototypePreview.src = project.url;
@@ -271,7 +271,7 @@ ui.video.addEventListener('loadedmetadata', () => { updateTime(); drawComments()
 ui.video.addEventListener('error', () => status('This browser could not play the video. Download the MP4 or try another browser.'));
 function closeComment() { ui.annotate.hidden=false; editingComment = null; ui.commentForm.hidden = true; ui.commentText.value = ''; }
 function saveComments() {
-  if (!store(`take-studio:comments:${currentVideo.id}`, comments)) status('Browser storage is full. This comment is available until the page closes.');
+  if (!store(`base-studio:comments:${currentVideo.id}`, comments)) status('Browser storage is full. This comment is available until the page closes.');
   closeComment(); drawComments(); syncCopyButton();
 }
 function openComment(index = null) {
@@ -319,7 +319,7 @@ async function openVideo(project) {
   }
   showEditor();
   currentVideo = project;
-  comments = readStorage(`take-studio:comments:${project.id}`, []);
+  comments = readStorage(`base-studio:comments:${project.id}`, []);
   closeComment();
   ui.video.src = `/video/${project.id}.mp4`;
   ui.download.href = ui.video.src;
@@ -332,18 +332,18 @@ async function getJSON(response) {
   if (!response.ok) throw Error(result.error || 'The video request failed.');
   return result;
 }
-let pendingBrief = readStorage('take-studio:pending-brief', null);
+let pendingBrief = readStorage('base-studio:pending-brief', null);
 let checkingBrief = false;
 async function readAppearance() {
   const requestId = crypto.randomUUID();
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => { window.removeEventListener('message', receive); resolve({colourScheme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',nativePhone:false,deviceLabel:'',appSearch:'',verified:false}); }, 2500);
     function receive(event) {
-      if (event.source !== ui.prototypePreview.contentWindow || event.origin !== new URL(prototype.url).origin || event.data?.type !== 'take-studio:appearance' || event.data.requestId !== requestId) return;
+      if (event.source !== ui.prototypePreview.contentWindow || event.origin !== new URL(prototype.url).origin || event.data?.type !== 'base-studio:appearance' || event.data.requestId !== requestId) return;
       clearTimeout(timeout); window.removeEventListener('message',receive); resolve(event.data.appearance);
     }
     window.addEventListener('message',receive);
-    ui.prototypePreview.contentWindow.postMessage({type:'take-studio:appearance-request',requestId},new URL(prototype.url).origin);
+    ui.prototypePreview.contentWindow.postMessage({type:'base-studio:appearance-request',requestId},new URL(prototype.url).origin);
   });
 }
 function settingsPayload() {
@@ -381,7 +381,7 @@ ui.render.onclick = async () => {
       body: JSON.stringify({...settingsPayload(),appearance})
     }));
     pendingBrief = { id: brief.id, format: ui.format.value };
-    store('take-studio:pending-brief', pendingBrief);
+    store('base-studio:pending-brief', pendingBrief);
     try {
       await navigator.clipboard.writeText(brief.text);
       copiedSettings.set(copiedMode, fingerprint);
@@ -409,7 +409,7 @@ async function checkBrief() {
     } else if (result.status === 'ready') {
       const project = { id: result.videoId, format: result.format, briefId:expected };
       store(storageKey, project);
-      pendingBrief = null; store('take-studio:pending-brief', null);
+      pendingBrief = null; store('base-studio:pending-brief', null);
       ui.renderBadge.hidden = true;
       await openVideo(project);
       status('Video ready. Add comments, then copy a brief for your next edit.');
@@ -447,7 +447,7 @@ fetch('/api/live-prototype').then(getJSON).then(project => {
   setSettings(false);
 }).catch(error => status(error.message));
 
-ui.storyboard.addEventListener('input',()=>{fitStoryboard();store('take-studio:storyboard-draft',ui.storyboard.value);});
+ui.storyboard.addEventListener('input',()=>{fitStoryboard();store('base-studio:storyboard-draft',ui.storyboard.value);});
 ui.exampleStory.onclick=()=>{ui.storyboard.value='Tap Send, choose the first recipient and enter 100. Open the recipient currency pill and change it to euros. Pause for 2 seconds, then end the video.';ui.storyboard.dispatchEvent(new Event('input'));ui.storyboard.focus();};
 
 const reviewLink = new URLSearchParams(location.search);
@@ -483,13 +483,13 @@ syncControls();
 
 ui.prototypePreview.addEventListener('load',()=>{
   if(!prototype)return;
-  ui.prototypePreview.contentWindow.postMessage({type:'take-studio:presentation'},new URL(prototype.url).origin);
+  ui.prototypePreview.contentWindow.postMessage({type:'base-studio:presentation'},new URL(prototype.url).origin);
 });
 
 ui.video.loop = ui.loop.checked;
 ui.loop.onchange = () => { ui.video.loop = ui.loop.checked; };
 window.addEventListener('message',event=>{
-  if (!prototype || event.source !== ui.prototypePreview.contentWindow || event.origin !== new URL(prototype.url).origin || event.data?.type !== 'take-studio:preview-size') return;
+  if (!prototype || event.source !== ui.prototypePreview.contentWindow || event.origin !== new URL(prototype.url).origin || event.data?.type !== 'base-studio:preview-size') return;
   const {width,height}=event.data;
   if (!(width>0 && height>0 && width<10000 && height<10000)) return;
   previewSize={width,height};layout();

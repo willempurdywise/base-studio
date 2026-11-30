@@ -19,7 +19,7 @@ import { chromium } from 'playwright';
 import { prepareProject, projectAsset, projectHeaders, serveProject, unpack } from './prototypes.mjs';
 
 const root = fileURLToPath(new URL('./', import.meta.url));
-const output = process.env.TAKE_OUTPUT_DIR || join(root, 'renders');
+const output = process.env.BASE_STUDIO_OUTPUT_DIR || join(root, 'renders');
 const port = Number(process.env.PORT || 4173);
 const origin = `http://127.0.0.1:${port}`;
 const files = new Map([['/', ['index.html', 'text/html']], ['/editor.css', ['editor.css', 'text/css']], ['/editor.js', ['editor.js', 'text/javascript']], ['/sample.html', ['sample.html', 'text/html']]]);
@@ -27,12 +27,12 @@ const formats = { landscape: [1920, 1080], square: [1080, 1080], portrait: [1080
 const jobs = new Map();
 const projects = new Map();
 const captureStages = new Map();
-const liveURL = process.env.TAKE_PROTOTYPE_URL ? new URL(process.env.TAKE_PROTOTYPE_URL) : null;
+const liveURL = process.env.BASE_STUDIO_PROTOTYPE_URL ? new URL(process.env.BASE_STUDIO_PROTOTYPE_URL) : null;
 if (liveURL && (!['http:', 'https:'].includes(liveURL.protocol) || liveURL.hostname !== '127.0.0.1' ||
   liveURL.origin === origin || liveURL.username || liveURL.password)) {
-  throw Error('TAKE_PROTOTYPE_URL must be a separate http(s)://127.0.0.1 prototype address.');
+  throw Error('BASE_STUDIO_PROTOTYPE_URL must be a separate http(s)://127.0.0.1 prototype address.');
 }
-const assetOrigins = new Set((process.env.TAKE_ASSET_ORIGINS || '').split(',').map(s=>s.trim()).filter(Boolean).map(s=>new URL(s).origin));
+const assetOrigins = new Set((process.env.BASE_STUDIO_ASSET_ORIGINS || '').split(',').map(s=>s.trim()).filter(Boolean).map(s=>new URL(s).origin));
 const liveId = liveURL ? randomUUID() : null;
 if (liveURL) projects.set(liveId, { liveURL });
 let active = false;
@@ -126,11 +126,11 @@ async function render(job, data, steps, project) {
       }
       const phone=page.locator('.df-phone').first();
       const dimensions=await phone.locator('.df-phone__inner').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight}));
-      await phone.evaluate(el=>el.classList.add('take-capture-phone'));
+      await phone.evaluate(el=>el.classList.add('base-capture-phone'));
       await page.evaluate(({dimensions,width,height,colour,image,cursor})=>{
         const style=document.createElement('style');
         const scale=Math.min(width*.84/dimensions.width,height*.84/dimensions.height);
-        style.textContent=`html,body,#root,.df-wrap,.df-gallery-scroll{background:transparent!important;overflow:hidden!important}.df-top-bar,.df-gallery-label,.df-gallery-item:not(:first-child){display:none!important}.take-capture-phone{position:fixed!important;top:50%!important;left:50%!important;margin:0!important;width:${dimensions.width}px!important;height:${dimensions.height}px!important;transform:translate(-50%,-50%) scale(${scale})!important}.take-capture-phone .df-phone__inner{transform:none!important;position:relative}#cursor{opacity:${cursor?1:0};display:none;position:fixed;width:18px;height:18px;border:2px solid white;border-radius:50%;background:#171919;pointer-events:none;transform:translate(-50%,-50%);z-index:2147483647}`;
+        style.textContent=`html,body,#root,.df-wrap,.df-gallery-scroll{background:transparent!important;overflow:hidden!important}.df-top-bar,.df-gallery-label,.df-gallery-item:not(:first-child){display:none!important}.base-capture-phone{position:fixed!important;top:50%!important;left:50%!important;margin:0!important;width:${dimensions.width}px!important;height:${dimensions.height}px!important;transform:translate(-50%,-50%) scale(${scale})!important}.base-capture-phone .df-phone__inner{transform:none!important;position:relative}#cursor{opacity:${cursor?1:0};display:none;position:fixed;width:18px;height:18px;border:2px solid white;border-radius:50%;background:#171919;pointer-events:none;transform:translate(-50%,-50%);z-index:2147483647}`;
         document.head.append(style);
         document.documentElement.style.setProperty('background',`${colour} ${image?`url('${image}') center / cover no-repeat`:''}`,'important');
         const marker=document.createElement('div');marker.id='cursor';document.body.append(marker);
@@ -156,7 +156,7 @@ async function render(job, data, steps, project) {
     };
     const missing=await readyImages();
     if(missing.length)throw Error(`Some prototype images could not load (${new URL(missing[0],prototype).hostname}). Check the image source before recording.`);
-    const prototypeFrame = nativePhone ? (data.appearance?.adapter === 'custom-keyboard' ? '.prototype-phone' : '.take-capture-phone') : '#capture-frame > iframe';
+    const prototypeFrame = nativePhone ? (data.appearance?.adapter === 'custom-keyboard' ? '.prototype-phone' : '.base-capture-phone') : '#capture-frame > iframe';
     await applyPrototypeShadow(page, prototypeFrame, data.shadow === true);
     const loopTransition = data.loop === true ? await prepareLoopTransition(page, prototypeFrame) : null;
     const capture = await captureOffline(context,page,temp,width,height,speed);

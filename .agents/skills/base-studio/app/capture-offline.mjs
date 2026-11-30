@@ -14,19 +14,19 @@ export async function captureOffline(context,page,directory,width,height,speed=1
   for(const frame of page.frames()){
    active+=await frame.evaluate(({elapsed,initial})=>{
     // Native caret blinking uses wall time; sample it on the export timeline.
-    let caret=window.__takeCaret;
+    let caret=window.__baseCaret;
     if(!caret){
      const style=document.createElement('style');
-     style.textContent='input,textarea,[contenteditable]{caret-animation:manual!important}[data-take-caret-hidden]{caret-color:transparent!important}';
+     style.textContent='input,textarea,[contenteditable]{caret-animation:manual!important}[data-base-caret-hidden]{caret-color:transparent!important}';
      document.head.append(style);
-     caret=window.__takeCaret={reset:true,start:elapsed,element:null};
+     caret=window.__baseCaret={reset:true,start:elapsed,element:null};
      for(const type of ['focusin','input','keydown','pointerdown'])document.addEventListener(type,()=>{caret.reset=true;},true);
     }
     const focused=document.activeElement;
-    if(caret.element!==focused){caret.element?.removeAttribute('data-take-caret-hidden');caret.element=focused;caret.reset=true;}
+    if(caret.element!==focused){caret.element?.removeAttribute('data-base-caret-hidden');caret.element=focused;caret.reset=true;}
     if(caret.reset){caret.start=elapsed;caret.reset=false;}
-    if(focused?.matches('input,textarea,[contenteditable]'))focused.toggleAttribute('data-take-caret-hidden',Math.floor((elapsed-caret.start)/500)%2===1);
-    const state=window.__takeTimelineState ??= new WeakMap();
+    if(focused?.matches('input,textarea,[contenteditable]'))focused.toggleAttribute('data-base-caret-hidden',Math.floor((elapsed-caret.start)/500)%2===1);
+    const state=window.__baseTimelineState ??= new WeakMap();
     let count=0;
     for(const animation of document.getAnimations()){
      let entry=state.get(animation);
@@ -84,13 +84,13 @@ export async function captureOffline(context,page,directory,width,height,speed=1
       target=target.parentElement;
      }
     }
-    window.__takeScrollTarget=target && target!==document.documentElement ? target : document.scrollingElement;
-    return window.__takeScrollTarget.scrollTop;
+    window.__baseScrollTarget=target && target!==document.documentElement ? target : document.scrollingElement;
+    return window.__baseScrollTarget.scrollTop;
    });
    const ticks=Math.max(1,Math.round(durationMs/step));
    for(let i=1;i<=ticks;i++){
     const u=i/ticks,ease=u*u*(3-2*u);
-    await app.locator('html').evaluate((_,y)=>window.__takeScrollTarget.scrollTo({top:y,behavior:'instant'}),start+amount*ease);
+    await app.locator('html').evaluate((_,y)=>window.__baseScrollTarget.scrollTo({top:y,behavior:'instant'}),start+amount*ease);
     await this.advance(step);
    }
   },

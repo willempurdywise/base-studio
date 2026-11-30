@@ -1,107 +1,60 @@
-# Promovideo
+# Base Studio
 
-A reusable Codex skill for creating Wise-style product demo videos from a running prototype or uploaded screenshots and a written storyboard. Includes a configurable Python renderer, Wise logo, spinning loader, and success animation.
+Turn your running prototype into a product video. Base Studio provides a floating settings panel, an exporter and timestamped video review. It records the actual interface and its native animations; you do not need to install or clone Base Surfaces.
 
-## Take Studio — interactive prototype videos
+## Install
 
-Take Studio is included alongside Promovideo at [`.agents/skills/take-studio/`](.agents/skills/take-studio/SKILL.md). Use it to explore a running prototype, configure a video in a floating settings panel, copy a brief into your agent chat, and review the resulting video with timestamped comments.
-
-It includes colour or image backgrounds, three output formats, continuous pacing, cursor and drop-shadow controls, smooth loop entrance/exit, theme preservation, and native animation timelines sampled at 60 fps. The agent rehearses natural-language storyboards against the actual UI before recording. Native phone framing and status bars are supported through the included Base Surfaces and custom-keyboard adapters; other phone shells need an adapter for their actual structure.
-
-### Install in another project
-
-Download [the portable Take Studio ZIP](packages/take-studio.zip) and extract its `take-studio/` folder into `~/.codex/skills/`, backing up any existing installation first. The package excludes dependencies, browser binaries and project exports.
-
-Ask Codex's skill installer to install **the `take-studio` skill** from this repository at `.agents/skills/take-studio`, or copy that complete folder into `~/.codex/skills/take-studio/`. Access to this repository is required. Start a new project chat if the skill is not yet listed, then ask:
+In Codex, ask:
 
 ```text
-Use $take-studio to open this prototype so I can configure and create a video.
+Install the Base Studio skill from https://github.com/willempurdywise/base-studio at .agents/skills/base-studio.
 ```
 
-The skill requires Node.js 20+, FFmpeg and Playwright Chromium. From its `app` directory, run `npm ci` and `npx playwright install chromium`. Set `FFMPEG_PATH` if FFmpeg is not on PATH. The agent starts the editor against your project's verified local URL and saves briefs, backgrounds and videos in that project's `.take-studio/renders/` folder.
+You need access to this repository. Alternatively, download [base-studio.zip](packages/base-studio.zip), extract the `base-studio` folder into `~/.codex/skills/`, and start a new Codex chat. If replacing an older installation, back it up outside the skills folder first so duplicate skills are not offered.
 
-Take Studio does not require the Base Surfaces submodule for ordinary web prototypes. See [other-project setup](.agents/skills/take-studio/references/other-prototypes.md) and [appearance integration](.agents/skills/take-studio/references/prototype-appearance.md) for custom themes, phone shells and external assets.
+### One-time dependencies
 
-To check the capture engine, run `node tests/offline-capture.mjs` from the skill's `app` directory after installing dependencies and Chromium. This verifies 30 distinct samples during a native 500 ms transition, exact sample spacing and the native completion event.
-
-## Test with your own screens
-
-1. Clone this private repository with its linked base-surfaces dependency, then open it as a Codex project:
-
-   ```sh
-   git clone --recurse-submodules https://github.com/willempurdywise/promovideo.git
-   ```
-
-   For an existing clone, run `git submodule update --init --recursive`. You need access to both private repositories.
-2. Add your screens to `projects/my-demo/screens/` (the `projects/` directory is ignored by Git).
-3. Ask Codex:
-
-   > Use $promovideo to create a video with these screens
-
-Codex first asks you to upload your storyboard (or describe the actions in chat), with a plain-language example as a hint. After receiving it, Codex shows selectable questions for format, background type and logo visibility. Choosing a solid background opens a selectable list of all ten colours. It also asks about target duration or automatic pacing. Native question-tool support is required for clickable choices; on hosts without it, Codex explains the limitation and asks for typed answers. It reuses anything you have already supplied.
-
-The skill lives at `.agents/skills/promovideo/` so it is available within this repository. To use it in another project, copy that whole folder into the project's `.agents/skills/`, or ask Codex's skill installer to install it from this repository. Team members need access to this private repository first. If the skill does not appear, restart Codex.
-
-Provide screenshots plus the interaction order. Optional inputs include camera footage, transparent keyboard assets, GIFs, and desired timing. Full square frames or clean phone-screen exports both work; Codex should inspect and configure the crop. New projects do not depend on the original author's files or chat history.
-
-## Run the example without Codex
-
-Python 3.11 or 3.12 is recommended. From the repository root:
+Requires Node.js 20+, npm and FFmpeg on PATH. Install FFmpeg with your platform's package manager (on macOS: `brew install ffmpeg`). Then run:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r .agents/skills/promovideo/scripts/requirements.txt
-.venv/bin/python examples/make_example.py
-.venv/bin/python .agents/skills/promovideo/scripts/render.py examples/generated/storyboard.json --output output/example.mp4
+cd ~/.codex/skills/base-studio/app
+npm ci
+npx playwright install chromium
 ```
 
-On Windows, use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+Set `FFMPEG_PATH` if FFmpeg is installed elsewhere. The ZIP includes source and a dependency lockfile, not dependencies or browser binaries.
 
-The generated example uses deliberately simple placeholder screens to demonstrate page slides, a bottom sheet, tap feedback and the branded loop. It is a renderer smoke test, not a finished product design. The renderer exports a contact sheet and performs a full FFmpeg decode check after encoding. Inspect the contact sheet and transitions before accepting a video.
+## Use with your prototype
 
-## Defaults and limits
+1. Open your existing prototype project in Codex.
+2. Ask: **Use $base-studio to open this prototype.** The agent starts or reuses your prototype and opens Base Studio against its verified local URL.
+3. Open the circular button at the top right. Choose the video format, pace, background, cursor, looping animation and drop shadow. Write the journey in the storyboard field.
+4. Click **Copy settings**, then paste the copied brief into the same project chat. The agent rehearses the journey and renders it.
+5. Review the video in the existing Base Studio tab. Scrub to a moment, add comments and use **Copy comments** to request a revision. Use **Download video** to export the MP4.
 
-- Choice of 1:1 (1080×1080), 16:9 (1920×1080), or 9:16 (1080×1920), at 60 fps.
-- Ten paired Wise colours or an uploaded photo background; centred phone with subtle 24 px entrance/exit.
-- Optional Wise logo; automatically uses the partner colour for solid backgrounds.
-- 190 ms tap feedback; page and sheet motion extracted from base-surfaces (live checkout or bundled source snapshot).
-- Configurable screenshots, holds, crops, PNG/GIF/video overlays and chroma key.
-- Typing, animated keypads and zooms require a project-local renderer adaptation; the skill explains how to preserve the established style.
+Videos, backgrounds and briefs stay in your prototype project's `.base-studio/renders/` directory. No prototype source or account data is bundled with this skill.
 
-See [SKILL.md](.agents/skills/promovideo/SKILL.md) for the workflow and [storyboard format](.agents/skills/promovideo/references/storyboard.md) for the JSON schema. All paths are relative to each storyboard; bundled assets use an `@` prefix. Dependencies include a bundled FFmpeg executable through imageio-ffmpeg.
+## What is supported
 
-Brand assets are provided for the team's Wise work. This repository does not grant a public license to Wise branding. Keep project inputs and rendered videos out of commits unless intentionally sharing them.
+- Desktop and mobile web prototypes; landscape, square and portrait exports.
+- Native CSS/WAAPI and JavaScript animation timelines sampled at 60 fps.
+- Continuous interaction pacing, readable pauses, optional cursor, loop fades and subtle frame shadows.
+- Light/dark appearance preservation, uploaded backgrounds and timestamped editable review comments.
 
-## Choose video options
+Custom device shells may need a development-only adapter after inspecting their DOM. Included Base Surfaces and custom-keyboard adapters are optional examples, not dependencies. Animated images, embedded videos and external clocks need separate capture verification. The agent must inspect and rehearse your prototype rather than invent missing screens.
 
-Codex will ask for format, background and logo visibility before a new video. Example:
+## Advanced setup
 
-> Use $promovideo with these screens. Make it 9:16, with a Bright Blue background and the Wise logo on. Read page animations from my local base-surfaces checkout.
-
-Colour pairs (either direction): Bright Green #9FE870 / Forest Green #163300; Bright Blue #A0E1E1 / Dark Charcoal #21231D; Bright Yellow #FFEB69 / Dark Gold #3A341C; Bright Orange #FFC091 / Dark Purple #260A2F; Bright Pink #FFD7EF / Dark Maroon #320707. Photos are cover-cropped; logo colour is configurable for readability.
+From the installed skill's `app` folder:
 
 ```sh
-.venv/bin/python .agents/skills/promovideo/scripts/render.py examples/generated/storyboard.json --output output/wide.mp4 --format 16:9 --background "Bright Blue" --logo on --base-surfaces /path/to/base-surfaces
+PORT=4173 BASE_STUDIO_PROTOTYPE_URL=http://127.0.0.1:3000/ BASE_STUDIO_OUTPUT_DIR=/absolute/project/.base-studio/renders npm run dev
 ```
 
-Omit `--base-surfaces` to read the included base-surfaces submodule automatically. If it is not initialized, the renderer reports that it is using the bundled snapshot instead. Every render records the source commit and CSS hashes in a `.motion.json` file beside the video. The submodule is pinned; it does not automatically update from GitHub. See [motion sourcing](.agents/skills/promovideo/references/motion.md) for mappings and screenshot-rendering limits.
+Use your prototype's actual URL and an unused editor port. Each concurrently open prototype needs its own editor process and output folder. Configure observed external image/font origins using `BASE_STUDIO_ASSET_ORIGINS` when needed.
 
-## Modal motion and scrolling
+See [setup for other prototypes](.agents/skills/base-studio/references/other-prototypes.md) and [appearance integration](.agents/skills/base-studio/references/prototype-appearance.md).
 
-Payment/full-screen modals use base-surfaces' smooth 500 ms curve with no bounce. The generic inset BottomSheet spring is an explicit opt-in (`preset: "spring_sheet"`), not the default.
+## Validate the exporter
 
-Scrolling uses smaller eased movements separated by pauses. Supply a tall content export; Codex configures the scroll viewport so headers and bottom controls remain fixed. The storyboard records swipe distances, durations and pauses for later refinement.
-
-If installing just the skill folder through a skill installer, check whether `vendor/base-surfaces` was populated. Some installers omit submodules. A recursive clone is the recommended setup; an explicit local `--base-surfaces` path remains supported.
-
-Uploaded screens are cropped into one shared phone frame with a fixed **40 px outer corner radius**. The mask also clips transitions and media overlays; source uploads and full-canvas backgrounds remain unchanged.
-
-## Use with an existing prototype
-
-Install/copy the complete skill folder into the prototype's `.agents/skills/`, then ask:
-
-> Use $promovideo to show this prototype: tap Send, choose Clara Smith, enter 500 GBP, continue to review, then complete the demo payment.
-
-The skill reads the repo, starts or reuses the local app, asks for format/background/logo/timing choices, then captures the real journey. It uses the prototype's actual screens, content and animation rather than recreating them. It saves an editable journey and applies the selected video framing around the recording. Static screenshot mode remains available when used independently.
-
-See [prototype capture](.agents/skills/promovideo/references/prototype.md) for setup, supported actions, and capture limits. Direct Chromium capture bypasses Playwright’s 25 fps cap and retains every delivered frame, exporting at 60 fps. Capture metrics report observed delivery; actual smoothness depends on browser and machine performance.
+From the skill's `app` directory, run `node tests/offline-capture.mjs`. This checks 30 distinct samples in a native 500 ms animation, exact 1/60-second spacing and the native completion event. Inspect exported videos as well.

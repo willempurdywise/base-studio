@@ -1,3 +1,0 @@
-[submodule ".agents/skills/promovideo/vendor/base-surfaces"]
-	path = .agents/skills/promovideo/vendor/base-surfaces
-	url = https://github.com/transferwise/base-surfaces.git
