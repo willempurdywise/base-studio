@@ -178,3 +178,9 @@ body:not(.reviewing) #editor{--sidebar-space:0px}
 .editor-light #settings{background:#FFFFFF}
 
 .editor-light .timeline{background:#FFFFFF;color:var(--text)}
+
+/* Settings are an overlay: preserve the prototype's browser viewport exactly. */
+body:not(.reviewing) #editor .workspace{position:fixed;inset:0;width:100%;height:100dvh;padding:0;gap:0;transition:none}
+body:not(.reviewing) .stage-wrap{width:100%;height:100%;border-radius:0;padding:0}
+body:not(.reviewing) .stage.explore{width:100%;height:100%;border-radius:0}
+body:not(.reviewing) .stage.explore iframe{inset:0;width:100%;height:100%;transform:none;border-radius:0;background:transparent}

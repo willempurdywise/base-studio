@@ -2,7 +2,7 @@
 
 ## Base Surfaces integration
 
-The bundled [development bridge](../assets/base-surfaces-preview-bridge.ts) reports presentation state and applies the editor’s screen-only preview layout. It contains no account data, cookies or storage export. Check for an existing bridge in the active checkout before adding it; do not install duplicate listeners. Update an older bridge to support the presentation message while retaining project-specific adaptations.
+The bundled [development bridge](../assets/base-surfaces-preview-bridge.ts) reports appearance metadata without modifying layout. It contains no account data, cookies or storage export. Check for an existing bridge in the active checkout before adding it; do not install duplicate listeners. Existing bridges must remain read-only.
 
 For the React/Vite Base Surfaces mobile prototype, place it in the application's source directory and invoke it once from the entrypoint, behind the development flag:
 
@@ -57,6 +57,6 @@ The saved `brief.json` is authoritative for the requested capture. Confirm its a
 
 Animated raster images, video/audio media and externally driven clocks are outside the verified timeline sources. Test them separately and disclose a specific limitation rather than calling duplicated or interpolated footage native 60 fps.
 
-## Editor presentation
+## Live preview must remain unchanged
 
-On iframe load, the editor sends `{"type":"base-studio:presentation"}` to the prototype’s exact origin. The adapter uses the same parent/origin checks as appearance requests. It centres the existing screen and native status bar against the dark canvas and hides the surrounding device bezel and gallery controls for the editor preview. It does not reload the inner app, replace its content or force its theme. Resize handling keeps the screen centred; opening the settings panel does not resize the prototype. All presentation styles/listeners are removed on development hot disposal. This editor layout does not rewrite existing video briefs or their saved native export framing.
+The settings iframe fills the browser viewport without scaling, gutters or styling changes inside the prototype. Do not send presentation messages or apply preview-size reports as viewport constraints. The optional bridges above only read appearance metadata. Do not add a bridge to the user's source as part of opening Base Studio; inspect appearance or ask a focused clarification when metadata is unavailable. Native phone framing and export effects belong only to the isolated capture browser.

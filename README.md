@@ -1,6 +1,6 @@
 # Base Studio
 
-Turn your running prototype into a product video. Base Studio provides a floating settings panel, an exporter and timestamped video review. It records the actual interface and its native animations; you do not need to install or clone Base Surfaces.
+Turn your running prototype into a product video. Base Studio provides a floating settings panel, an exporter and timestamped video review. Its launcher and settings overlay the full-window prototype without resizing, restyling or editing it. It records the actual interface and its native animations; you do not need to install or clone Base Surfaces.
 
 ## Install
 

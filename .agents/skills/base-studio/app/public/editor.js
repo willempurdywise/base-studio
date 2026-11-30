@@ -42,7 +42,6 @@ function stamp(time) {
   const ticks = Math.floor((time || 0) * 10);
   return `${String(Math.floor(ticks / 600)).padStart(2, '0')}:${String(Math.floor(ticks / 10) % 60).padStart(2, '0')}`;
 }
-let previewSize = {width:1000,height:1080};
 function fitStoryboard() {
   const field = ui.storyboard;
   if (!field.getClientRects().length) return;
@@ -59,9 +58,7 @@ function layout() {
   ui.stage.removeAttribute('style');
   ui.stage.classList.toggle('explore', mode === 'preview');
   if (mode === 'preview') {
-    const scale = Math.min(1, width / previewSize.width, height*.85 / previewSize.height);
-    Object.assign(ui.prototypePreview.style, {width:previewSize.width+'px',height:previewSize.height+'px',
-      left:'50%',top:'50%',transform:'translate(-50%, -50%) scale('+scale+')'});
+    Object.assign(ui.prototypePreview.style, {width:'100%',height:'100%',left:'0',top:'0',transform:'none'});
   } else {
     const ratio = ratios[currentVideo.format];
     const videoWidth = Math.min(width, height * ratio);
@@ -76,7 +73,6 @@ function setMode(next) {
   const reviewing = next === 'review';
   if (!reviewing) ui.video.pause();
   ui.prototypePreview.hidden = reviewing;
-  if (!reviewing && prototype) ui.prototypePreview.contentWindow.postMessage({type:'base-studio:presentation'},new URL(prototype.url).origin);
   ui.video.hidden = !reviewing;
   ui.previewTab.setAttribute('aria-pressed', String(!reviewing));
   ui.reviewTab.setAttribute('aria-pressed', String(reviewing));
@@ -481,18 +477,8 @@ ui.hexColour.onchange=()=>{
 };
 syncControls();
 
-ui.prototypePreview.addEventListener('load',()=>{
-  if(!prototype)return;
-  ui.prototypePreview.contentWindow.postMessage({type:'base-studio:presentation'},new URL(prototype.url).origin);
-});
-
 ui.video.loop = ui.loop.checked;
 ui.loop.onchange = () => { ui.video.loop = ui.loop.checked; };
-window.addEventListener('message',event=>{
-  if (!prototype || event.source !== ui.prototypePreview.contentWindow || event.origin !== new URL(prototype.url).origin || event.data?.type !== 'base-studio:preview-size') return;
-  const {width,height}=event.data;
-  if (!(width>0 && height>0 && width<10000 && height<10000)) return;
-  previewSize={width,height};layout();
-});
+
 
 ui.appearanceToggle.onclick = () => document.documentElement.classList.toggle('editor-light');

@@ -16,7 +16,7 @@ Use a free editor port. Confirm `/api/live-prototype` matches the new project be
 
 ## Appearance integration
 
-A normal mobile or desktop web page can use the generic iframe capture path. Inspect its selected theme, entry route and any dataset or state needed to reproduce the view. If it follows the system colour scheme, restore that through the brief; if it uses custom persisted settings, adapt its development bridge and capture setup before claiming they are preserved. An unverified fallback theme is not the user's confirmed theme.
+A normal mobile or desktop web page can use the generic iframe capture path. Inspect its selected theme, entry route and any dataset or state needed to reproduce the view. If it follows the system colour scheme, restore that through the brief; if it uses custom persisted settings, inspect its settings and adapt the isolated capture setup before claiming they are preserved. An unverified fallback theme is not the user's confirmed theme.
 
 The included `assets/custom-keyboard-preview-bridge.js` and `app/custom-phone.mjs` support the inspected custom-keyboard wrapper only. Select this adapter only when its actual DOM exists. The included `assets/base-surfaces-preview-bridge.ts` and native-phone selectors in `app/server.mjs` are specifically for Base Surfaces. Use them only when that actual DOM structure exists. For a different native phone wrapper, inspect its real screen, status bar and bezel, then adapt the appearance reader and renderer to that structure. Do not mark an unrelated shell as `nativePhone: true` while retaining the Base Surfaces adapter, fabricate a status bar, or silently crop it out. Explain any unsupported wrapper before rendering.
 
@@ -31,3 +31,5 @@ Use $base-studio to open this prototype so I can configure and create a video.
 ```
 
 The archive intentionally excludes dependencies, browser binaries, rendered videos, saved briefs, uploaded backgrounds and project-specific rehearsal scripts. The installed skill supplies the same floating settings, copy-to-agent brief workflow, review UI and offline 60 fps renderer across projects; native wrapper integration remains prototype-specific.
+
+The live Settings view fills the current browser viewport at 1:1 scale. Overlay the panel without changing the prototype source, CSS, dimensions, controls or background. Only exported video and Review use fitted framing.
